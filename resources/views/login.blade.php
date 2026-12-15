@@ -62,6 +62,12 @@
             .ih-side { display: none; }
             .ih-mobile-brand { display: flex; }
         }
+        @media (max-width: 480px) {
+            .ih-main { padding: 16px 14px; }
+            .ih-card { padding: 22px 18px; border-radius: 14px; }
+            .ih-quick-grid { grid-template-columns: 1fr; }
+            .ih-role-btn.ih-role-admin { grid-column: span 1; }
+        }
     </style>
 </head>
 <body>
