@@ -354,9 +354,6 @@ table i {
        The breakpoint matches the sidebar's own d-none d-lg-block, so nothing changes
        on tablet and phone where the sidebar is off canvas. --}}
   <style id="saamparkhospital-content-offset">
-    @media (min-width: 992px) {
-      .main-content { padding-left: 300px; }
-    }
     /* The sidebar is Bootstrap 3 "nav-stacked" markup on Bootstrap 4, which dropped
        that class, so the menu wrapped into rows of pills. Stack it again. */
     .main-menu.nav { flex-direction: column; flex-wrap: nowrap; }
@@ -372,226 +369,77 @@ table i {
       .box-header h2 { white-space: normal; }
     }
   </style>
-  <link href="{{ asset('css/saamparkhospital-ui.css') }}?v=2026.10" rel="stylesheet">
+  <link href="{{ asset('css/saamparkhospital-ui.css') }}?v=2026.11" rel="stylesheet">
+  <script>
+    (function(){
+      try {
+        if (window.innerWidth >= 992 && localStorage.getItem('saampark_sidebar_collapsed') === '1') {
+          document.documentElement.classList.add('ih-sidebar-collapsed');
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
-<body @if(Request::is('student/create-file')) @else class="animsition" @endif>
-<!-- topbar starts -->
-
+<body>
+<div class="ih-mobile-backdrop" id="ihMobileBackdrop"></div>
 <div class="page-wrapper">
-      <aside class="menu-sidebar2 d-none d-lg-block">
-        <!-- END HEADER MOBILE-->
-        {{-- @yield('sidebarmenu') --}}
-        @include('layouts.sidebarmenu') 
-
-        </ul>
-        </nav>
-        </div>
-        <!-- MENU SIDEBAR-->
-        </aside>
-        <!-- PAGE CONTAINER-->
+      <aside class="menu-sidebar2" id="ihSidebar">
+        @include('layouts.sidebarmenu')
+      </aside>
 
         <div class="page-container2">
             <!-- HEADER DESKTOP-->
             <header class="header-desktop2">
-                <div class="section__content section__content--p30">
+                <div class="section__content section__content--p30" style="width:100%">
                     <div class="container-fluid">
-                        <div class="header-wrap2">
-                            <div class="logo d-block d-lg-none">
-
-                                <a class="js-arrow" href="{{ url('/dashboard') }}" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
-                                    <img src="{{ asset('img/brand/saampark-logo.jpg') }}" alt="Saampark Hospital" style="height:34px;width:34px;border-radius:50%;object-fit:cover;" />
-                                    <span style="font-weight:700;font-size:16px;color:#0f766e;">{{ Session::get('inName') ?: 'Saampark Hospital' }}</span>
-                                </a>
-                            </div>
-                            <div class="header-button-item js-item-menu">
-                                    <i class="zmdi zmdi-search"></i>
-                                    <div class="search-dropdown js-dropdown btn-group">
-                                        {{--<form action="">
-                                            <input class="au-input au-input--full au-input--h65" type="text" placeholder="Search for datas &amp; reports..." />
-                                            <span class="search-dropdown__icon">
-                                                <i class="zmdi zmdi-search"></i>
-                                            </span>
-                                        </form>--}}
-
-                                        <form class="navbar-search" name="navbar_search" action="{{ url('/search') }}" id="navbar_search" method="get">
-                                          <input placeholder="Search patients and doctors" class="au-input au-input--full au-input--h65" name="q" id="global_search" type="text" autocomplete="off">
-                                          <span class="search-dropdown__icon">
-                                            <i class="zmdi zmdi-search"></i>
-                                          </span>
-                                        </form>
-                                    </div>
+                        <div class="ih-topbar-inner">
+                            <div class="ih-topbar-left">
+                                <button type="button" class="ih-toggle-btn" id="ihSidebarToggle" title="Toggle sidebar" aria-label="Toggle sidebar">
+                                    <i class="fas fa-bars"></i>
+                                </button>
+                                <div class="logo d-block d-lg-none">
+                                    <a href="{{ url('/dashboard') }}" style="display:flex;align-items:center;gap:8px;text-decoration:none;">
+                                        <img src="{{ asset('img/brand/saampark-logo.jpg') }}" alt="Saampark Hospital" style="height:32px;width:32px;border-radius:50%;object-fit:cover;" />
+                                        <span style="font-weight:700;font-size:15px;color:#0f766e;">{{ Session::get('inName') ?: 'Saampark Hospital' }}</span>
+                                    </a>
                                 </div>
+                                <form class="ih-search-form" name="navbar_search" action="{{ url('/search') }}" id="navbar_search" method="get">
+                                    <i class="fas fa-search"></i>
+                                    <input placeholder="Search patients and doctors..." name="q" id="global_search" type="text" autocomplete="off">
+                                </form>
                                 @include('app.partials._branch_switch')
+                            </div>
 
-
-                          <!-- Addmission dropdown starts -->
-
-                          {{--<div class="btn-group pull-right">
-                            <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-                              <i class="glyphicon glyphicon-print"></i><span class=""> Reports</span>
-                              <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu">
-                              <li><a href="{{url('/gradesheet')}}">Marksheet</a></li>
-                              <!-- <li><a href="{{url('/attendance/report')}}">Attendance</a></li>-->
-                              <li><a href="{{url('/attendance/student_report')}}">Student Wise Attendance</a></li>
-                              <li><a href="{{url('/tabulation')}}">Tabulationsheet</a></li>
-                              <li><a href="{{url('/smslog')}}">Voice Log / SMS Log</a></li>
-                              <!-- <li><a href="/accounting/report">Account By Type</a></li>
-                              <li><a href="/accounting/reportsum">Account Balance</a></li>
-                              <li><a href="/barcode">Barcode Generate</a></li>-->
-                              <li class="divider"></li>
-                              <!--<li><a href="{{url('/fees/report')}}"> Fee Collection Report</a></li>
-                              -->
-                              <li><a href="{{url('/fees/classreport')}}"> Fee Class Report</a></li>
-                            </ul>
-                          </div>
-                          <!-- fees dropdown starts-->
-                          <div class="btn-group pull-right">
-                            <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-                              <i class="glyphicon glyphicon-list-alt"></i>
-                                  <div class="noti__item js-item-menu">
-                                    {{--<i class="zmdi zmdi-notifications"></i>
-                                    --}}
-                                    <button class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-                                      <i class="glyphicon glyphicon-print"></i><span class=""> Reports</span>
+                            <div class="ih-topbar-right">
+                                <div class="ih-user-menu" id="ihUserMenu">
+                                    <button type="button" class="ih-user-btn" id="ihUserBtn" aria-expanded="false">
+                                        <img class="ih-user-avatar" src="{{ asset('img/brand/saampark-logo.jpg') }}" alt="{{ Session::get('name') ?: 'User' }}">
+                                        <span class="ih-user-meta">
+                                            <span class="ih-user-name">{{ Session::get('name') ?: (auth()->check() ? auth()->user()->login : 'Staff') }}</span>
+                                            <span class="ih-user-role">{{ Session::get('userRole') ?: (auth()->check() ? auth()->user()->group : 'User') }}</span>
+                                        </span>
+                                        <i class="fas fa-chevron-down ih-user-chevron"></i>
                                     </button>
-                                    <div class="notifi-dropdown js-dropdown">
-                                        <a href="{{url('/smslog')}}">
-                                          <div class="notifi__item">
-                                           Voice Log / SMS Log
-                                          </div>
+                                    <div class="ih-user-dropdown" id="ihUserDropdown">
+                                        <div class="ih-user-dd-header">
+                                            <img src="{{ asset('img/brand/saampark-logo.jpg') }}" alt="Avatar">
+                                            <div>
+                                                <div class="name">{{ Session::get('name') ?: (auth()->check() ? auth()->user()->login : 'Staff') }}</div>
+                                                <div class="role">{{ Session::get('userRole') ?: (auth()->check() ? auth()->user()->group : 'User') }}</div>
+                                            </div>
+                                        </div>
+                                        <a class="ih-user-dd-item" href="{{ url('/settings') }}">
+                                            <i class="fas fa-user-circle"></i><span>My Profile</span>
                                         </a>
-                                         <div class="divider"></div>
-                                        <div class="divider"></div>
-                                        <a href="{{url('/accounting/report')}}">
-                                          <div class="notifi__item">
-                                            Accounting Report
-                                          </div>
+                                        @if (strtolower((string) Session::get('userRole')) === 'admin')
+                                        <a class="ih-user-dd-item" href="{{ url('/institute') }}">
+                                            <i class="fas fa-hospital"></i><span>Hospital Settings</span>
                                         </a>
-                                        <div class="divider"></div>
-                                        <a href="{{url('/accounting/reportsum')}}">
-                                          <div class="notifi__item">
-                                            Over All Accounting Report
-                                          </div>
+                                        @endif
+                                        <a class="ih-user-dd-item logout" href="{{ url('/users/logout') }}">
+                                            <i class="fas fa-sign-out-alt"></i><span>Logout</span>
                                         </a>
-                                    </div>
-                                </div>
-                              </div>
-                            <div class="header-button2">
-                                
-                                {{--<div class="header-button-item has-noti js-item-menu">
-                                    <i class="zmdi zmdi-notifications"></i>
-                                    <div class="notifi-dropdown js-dropdown">
-                                        <div class="notifi__title">
-                                            <p>You have 3 Notifications</p>
-                                        </div>
-                                        <div class="notifi__item">
-                                            <div class="bg-c1 img-cir img-40">
-                                                <i class="zmdi zmdi-email-open"></i>
-                                            </div>
-                                            <div class="content">
-                                                <p>You got a email notification</p>
-                                                <span class="date">April 12, 2018 06:50</span>
-                                            </div>
-                                        </div>
-                                        <div class="notifi__item">
-                                            <div class="bg-c2 img-cir img-40">
-                                                <i class="zmdi zmdi-account-box"></i>
-                                            </div>
-                                            <div class="content">
-                                                <p>Your account has been blocked</p>
-                                                <span class="date">April 12, 2018 06:50</span>
-                                            </div>
-                                        </div>
-                                        <div class="notifi__item">
-                                            <div class="bg-c3 img-cir img-40">
-                                                <i class="zmdi zmdi-file-text"></i>
-                                            </div>
-                                            <div class="content">
-                                                <p>You got a new file</p>
-                                                <span class="date">April 12, 2018 06:50</span>
-                                            </div>
-                                        </div>
-                                        <div class="notifi__footer">
-                                            <a  class="js-arrow" href="#">All notifications</a>
-                                        </div>
-                                    </div>
-                                </div>--}}
-                                <div class="header-button-item mr-0 js-sidebar-btn">
-                                    <i class="zmdi zmdi-menu"></i>
-                                </div>
-                                <div class="setting-menu js-right-sidebar d-none d-lg-block">
-                                    <div class="account-dropdown__body">
-                                        <div class="account-dropdown__item">
-                                           <span class="hidden-sm hidden-xs" style="text-align: center;margin-left: 35px;"> {{Session::get('name')}}</span>
-                                            
-                                        </div> 
-                                        <div class="account-dropdown__item">
-                                            <a  class="" href="{{url('/settings')}}">
-                                                <i class="zmdi zmdi-account"></i>Profile
-                                            </a>
-                                        </div>
-                                        
-                                        <?php /* <div class="account-dropdown__item ScrollStyle" style="overflow-y: auto;">
-                                                
-                                                 @if (Session::get('userRole')=="Admin")
-                                                    <li class="has-sub" style="list-style-type: none;">
-                                                      <a  class="js-arrow {{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission') ? 'open' : '' }}" href="#">
-                                                        <i class="glyphicon glyphicon-cog"></i>
-                                                         Settings
-                                                        {{--<span class="arrow {{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission') ? 'up' : '' }}">
-                                                          <i class="fas fa-angle-down"></i> 
-                                                        </span> --}}                           
-                                                      </a>
-                                                      <ul class="list-unstyled navbar__sub-list js-sub-list" style="display:{{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission') ? 'block' : 'none' }} ;">
-                                                        <li class="{{ Request::is('academicYear') ? 'active' : '' }}"><a href="{{url('/academicYear')}}">Academic Year</a></li>
-                                                        <li class="{{ Request::is('gpa') ? 'active' : '' }}"><a href="{{url('/gpa')}}">GPA Rules</a></li>
-                                                        <li class="{{ Request::is('users') ? 'active' : '' }}"><a href="{{url('/users')}}">Users</a></li>
-                                                        <li class="{{ Request::is('holidays') ? 'active' : '' }}"><a href="{{url('/holidays')}}">Holidays</a></li>
-                                                        <li class="{{ Request::is('class-off') ? 'active' : '' }}"><a href="{{url('/class-off')}}">Class Off Days</a></li>
-                                                        <li class="{{ Request::is('institute') ? 'active' : '' }}"><a href="{{url('/institute')}}">Institute</a></li>
-                                                        <li class="{{ Request::is('ictcore?type=sms') ? 'active' : '' }}"><a href="{{url('/ictcore?type=sms')}}">Sms Integration</a></li>
-                                                        <li class="{{ Request::is('ictcore?type=voice') ? 'active' : '' }}"><a href="{{url('/ictcore?type=voice')}}">Voice Integration</a></li>
-                                                        <li class="{{ Request::is('notification_type') ? 'active' : '' }}"><a href="{{url('/notification_type')}}">Notification Types</a></li>
-                                                        <li class="{{ Request::is('ictcore/attendance') ? 'active' : '' }}"><a href="{{url('/ictcore/attendance')}}">Notifications</a></li>
-                                                        <li class="{{ Request::is('permission') ? 'active' : '' }}"><a href="{{url('/permission')}}">Permission</a></li>
-                                                          @if(accounting_check()!='' && accounting_check()=='yes' )
-                                                            <li class="{{ Request::is('accounting') ? 'active' : '' }}"><a href="{{url('/accounting')}}">Accounting Api</a></li>
-                                                          @endif 
-                                                      </ul>
-                                                    </li>
-                                                    @endif
-                                                </div> */ ?>
-                                                <div class="account-dropdown__item">
-                                            <a  class="" href="{{url('/users/logout')}}">
-                                              <i class="fas fa-power-off"></i>Logout
-                                            </a>
-                                        </div>
-
-                                        {{--<div class="account-dropdown__item">
-                                            <a  class="js-arrow" href="#">
-                                                <i class="zmdi zmdi-money-box"></i>Billing</a>
-                                        </div>
-                                    </div>
-                                    <div class="account-dropdown__body">
-                                        <div class="account-dropdown__item">
-                                            <a  class="js-arrow" href="#">
-                                                <i class="zmdi zmdi-globe"></i>Language</a>
-                                        </div>
-                                        <div class="account-dropdown__item">
-                                            <a  class="js-arrow" href="#">
-                                                <i class="zmdi zmdi-pin"></i>Location</a>
-                                        </div>
-                                        <div class="account-dropdown__item">
-                                            <a  class="js-arrow" href="#">
-                                                <i class="zmdi zmdi-email"></i>Email</a>
-                                        </div>
-                                        <div class="account-dropdown__item">
-                                            <a  class="js-arrow" href="#">
-                                                <i class="zmdi zmdi-notifications"></i>Notifications</a>
-                                        </div>--}}
                                     </div>
                                 </div>
                             </div>
@@ -599,43 +447,6 @@ table i {
                     </div>
                 </div>
             </header>
-
-            <!-- MObile menue -->
-            <aside class="menu-sidebar2 js-right-sidebar d-block d-lg-none">
-              
-                @include('layouts.sidebarmenu') 
-
-               {{-- <li class="has-sub">
-                      <a  class="js-arrow {{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission','accounting') ? 'open' : '' }}" href="#">
-                        <i class="glyphicon glyphicon-cog"></i>
-                         Settings 
-                        <span class="arrow {{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission','accounting') ? 'up' : '' }}">
-                          <i class="fas fa-angle-down"></i> 
-                        </span>                            
-                      </a>
-                      <ul class="list-unstyled navbar__sub-list js-sub-list" style="display:{{ Request::is('academicYear', 'gpa', 'users', 'holidays', 'class-off', 'institute', 'ictcore?type=sms', 'ictcore?type=voice','notification_type','ictcore/attendance','permission','accounting') ? 'block' : 'none' }} ;">
-                        <li class="{{ Request::is('academicYear') ? 'active' : '' }}"><a href="{{url('/academicYear')}}">Academic Year</a></li>
-                        <li class="{{ Request::is('gpa') ? 'active' : '' }}"><a href="{{url('/gpa')}}">GPA Rules</a></li>
-                        <li class="{{ Request::is('users') ? 'active' : '' }}"><a href="{{url('/users')}}">Users</a></li>
-                        <li class="{{ Request::is('holidays') ? 'active' : '' }}"><a href="{{url('/holidays')}}">Holidays</a></li>
-                        <li class="{{ Request::is('class-off') ? 'active' : '' }}"><a href="{{url('/class-off')}}">Class Off Days</a></li>
-                        <li class="{{ Request::is('institute') ? 'active' : '' }}"><a href="{{url('/institute')}}">Institute</a></li>
-                        <li class="{{ Request::is('ictcore?type=sms') ? 'active' : '' }}"><a href="{{url('/ictcore?type=sms')}}">Sms Integration</a></li>
-                        <li class="{{ Request::is('ictcore?type=voice') ? 'active' : '' }}"><a href="{{url('/ictcore?type=voice')}}">Voice Integration</a></li>
-                        <li class="{{ Request::is('notification_type') ? 'active' : '' }}"><a href="{{url('/notification_type')}}">Notification Types</a></li>
-                        <li class="{{ Request::is('ictcore/attendance') ? 'active' : '' }}"><a href="{{url('/ictcore/attendance')}}">Notifications</a></li>
-                        <li class="{{ Request::is('permission') ? 'active' : '' }}"><a href="{{url('/permission')}}">Permission</a></li>
-                        @if(accounting_check()!='' && accounting_check()=='yes' )
-                        <li class="{{ Request::is('accounting') ? 'active' : '' }}"><a href="{{url('/accounting')}}">Accounting Api</a></li>
-                        @endif 
-                      </ul>
-                    </li>--}}
-
-                </ul>
-                </nav>
-                </div>
-            </aside>
-            <!-- END Mobile menu-->
             <!-- END HEADER DESKTOP-->
         
 
@@ -761,8 +572,39 @@ table i {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.1/js/bootstrap-select.min.js"></script>
 <script>
 $(document).ready(function(){
-
-
+  $('#ihSidebarToggle').on('click', function () {
+    if (window.innerWidth >= 992) {
+      var collapsed = document.documentElement.classList.toggle('ih-sidebar-collapsed');
+      try { localStorage.setItem('saampark_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    } else {
+      document.body.classList.toggle('ih-mobile-nav-open');
+    }
+  });
+  $('#ihMobileBackdrop').on('click', function () {
+    document.body.classList.remove('ih-mobile-nav-open');
+  });
+  $('#ihUserBtn').on('click', function (e) {
+    e.stopPropagation();
+    var $menu = $('#ihUserMenu');
+    var isOpen = $menu.toggleClass('open').hasClass('open');
+    $(this).attr('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  $(document).on('click', function (e) {
+    if (!$(e.target).closest('#ihUserMenu').length) {
+      $('#ihUserMenu').removeClass('open');
+      $('#ihUserBtn').attr('aria-expanded', 'false');
+    }
+  });
+  var sidebarEl = document.getElementById('ihSidebar');
+  if (sidebarEl) {
+    try {
+      var savedScroll = sessionStorage.getItem('saampark_sidebar_scroll');
+      if (savedScroll !== null) sidebarEl.scrollTop = parseInt(savedScroll, 10) || 0;
+      sidebarEl.addEventListener('scroll', function () {
+        sessionStorage.setItem('saampark_sidebar_scroll', String(sidebarEl.scrollTop));
+      });
+    } catch (e) {}
+  }
 });
 </script>
 @yield('script')

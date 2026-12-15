@@ -36,7 +36,7 @@ $active = function ($prefixes) use ($here) {
 <div class="sidebar-nav nav-canvas-thumb">
   <a class="ih-brand" href="{{ url('/dashboard') }}" aria-label="Saampark Hospital home" style="display:flex;align-items:center;gap:10px;text-decoration:none;padding:12px 16px;">
     <img src="{{ asset('img/brand/saampark-logo.jpg') }}" alt="Saampark Hospital" style="height:38px;width:38px;border-radius:50%;object-fit:cover;flex-shrink:0;">
-    <span style="font-weight:700;font-size:16px;color:#0f766e;line-height:1.2;">Saampark<br><small style="font-size:11px;font-weight:600;color:#64748b;">Hospital</small></span>
+    <span class="ih-brand-text" style="font-weight:700;font-size:16px;color:#0f766e;line-height:1.2;">Saampark<br><small style="font-size:11px;font-weight:600;color:#64748b;">Hospital</small></span>
   </a>
   <ul class="nav nav-pills nav-stacked main-menu">
 
@@ -324,13 +324,49 @@ $active = function ($prefixes) use ($here) {
   </ul>
 </div>
 <script>
-  // Fold-out groups (Other Staff, Accounting, Messaging...). The theme script only opens
-  // menus marked .accordion, so these links did nothing when clicked.
   (function ($) {
     if (!$) return;
+    var KEY = 'saampark_open_groups';
+    function getOpen() {
+      try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
+    }
+    function saveOpen(arr) {
+      try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+
+    // Add tooltips for collapsed rail & restore open accordion groups
+    $('ul.main-menu > li > a').each(function () {
+      var $a = $(this);
+      var label = $.trim($a.find('.hidden-tablet').text());
+      if (label && !$a.attr('title')) {
+        $a.attr('title', label);
+      }
+      if ($a.hasClass('dropmenu')) {
+        var openList = getOpen();
+        if ($a.hasClass('active') || openList.indexOf(label) !== -1) {
+          $a.addClass('is-open');
+          $a.siblings('ul').show();
+        }
+      }
+    });
+
     $(document).off('click.ichMenu').on('click.ichMenu', 'ul.main-menu a.dropmenu', function (e) {
       e.preventDefault();
-      $(this).siblings('ul').stop(true, true).slideToggle(150);
+      // If sidebar is collapsed on desktop, expand it first so user can see submenu
+      if (window.innerWidth >= 992 && document.documentElement.classList.contains('ih-sidebar-collapsed')) {
+        document.documentElement.classList.remove('ih-sidebar-collapsed');
+        try { localStorage.setItem('saampark_sidebar_collapsed', '0'); } catch (err) {}
+      }
+      var $a = $(this);
+      var label = $.trim($a.find('.hidden-tablet').text());
+      var $sub = $a.siblings('ul');
+      var willOpen = !$sub.is(':visible');
+      $a.toggleClass('is-open', willOpen);
+      $sub.stop(true, true).slideToggle(150);
+
+      var openList = getOpen().filter(function (x) { return x !== label; });
+      if (willOpen && label) openList.push(label);
+      saveOpen(openList);
     });
   })(window.jQuery);
 </script>
